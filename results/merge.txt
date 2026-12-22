@@ -1,0 +1,92 @@
+== Physical Plan ==
+* HashAggregate (15)
++- Exchange (14)
+   +- * HashAggregate (13)
+      +- * Project (12)
+         +- * SortMergeJoin Inner (11)
+            :- * Sort (6)
+            :  +- Exchange (5)
+            :     +- * Project (4)
+            :        +- * Filter (3)
+            :           +- * ColumnarToRow (2)
+            :              +- Scan parquet  (1)
+            +- * Sort (10)
+               +- Exchange (9)
+                  +- * Filter (8)
+                     +- Scan csv  (7)
+
+
+(1) Scan parquet 
+Output [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Batched: true
+Location: InMemoryFileIndex [file:<project>/trips_2026201139/month=01.parquet, ... 2 entries]
+PushedFilters: [IsNotNull(fare), IsNotNull(distance_km), GreaterThan(fare,0.0), GreaterThan(distance_km,0.0), IsNotNull(pickup_zone)]
+ReadSchema: struct<pickup_ts:timestamp_ntz,pickup_zone:bigint,distance_km:double,fare:double>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+
+(3) Filter [codegen id : 1]
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Condition : ((((isnotnull(fare#4) AND isnotnull(distance_km#3)) AND (fare#4 > 0.0)) AND (distance_km#3 > 0.0)) AND isnotnull(pickup_zone#2L))
+
+(4) Project [codegen id : 1]
+Output [4]: [pickup_zone#2L, distance_km#3, cast(fare#4 as decimal(12,2)) AS fare#79, cast(pickup_ts#1 as date) AS day#71]
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+
+(5) Exchange
+Input [4]: [pickup_zone#2L, distance_km#3, fare#79, day#71]
+Arguments: hashpartitioning(pickup_zone#2L, 8), ENSURE_REQUIREMENTS, [plan_id=225]
+
+(6) Sort [codegen id : 2]
+Input [4]: [pickup_zone#2L, distance_km#3, fare#79, day#71]
+Arguments: [pickup_zone#2L ASC NULLS FIRST], false, 0
+
+(7) Scan csv 
+Output [2]: [zone_id#12L, district#13]
+Batched: false
+Location: InMemoryFileIndex [file:<project>/zones_2026201139.csv]
+PushedFilters: [IsNotNull(zone_id)]
+ReadSchema: struct<zone_id:bigint,district:string>
+
+(8) Filter [codegen id : 3]
+Input [2]: [zone_id#12L, district#13]
+Condition : isnotnull(zone_id#12L)
+
+(9) Exchange
+Input [2]: [zone_id#12L, district#13]
+Arguments: hashpartitioning(zone_id#12L, 8), ENSURE_REQUIREMENTS, [plan_id=233]
+
+(10) Sort [codegen id : 4]
+Input [2]: [zone_id#12L, district#13]
+Arguments: [zone_id#12L ASC NULLS FIRST], false, 0
+
+(11) SortMergeJoin [codegen id : 5]
+Left keys [1]: [pickup_zone#2L]
+Right keys [1]: [zone_id#12L]
+Join type: Inner
+Join condition: None
+
+(12) Project [codegen id : 5]
+Output [4]: [distance_km#3, fare#79, day#71, district#13]
+Input [6]: [pickup_zone#2L, distance_km#3, fare#79, day#71, zone_id#12L, district#13]
+
+(13) HashAggregate [codegen id : 5]
+Input [4]: [distance_km#3, fare#79, day#71, district#13]
+Keys [2]: [district#13, day#71]
+Functions [3]: [partial_count(1), partial_sum(fare#79), partial_avg(distance_km#3)]
+Aggregate Attributes [5]: [count#178L, sum#179, isEmpty#180, sum#181, count#182L]
+Results [7]: [district#13, day#71, count#183L, sum#184, isEmpty#185, sum#186, count#187L]
+
+(14) Exchange
+Input [7]: [district#13, day#71, count#183L, sum#184, isEmpty#185, sum#186, count#187L]
+Arguments: hashpartitioning(district#13, day#71, 8), ENSURE_REQUIREMENTS, [plan_id=242]
+
+(15) HashAggregate [codegen id : 6]
+Input [7]: [district#13, day#71, count#183L, sum#184, isEmpty#185, sum#186, count#187L]
+Keys [2]: [district#13, day#71]
+Functions [3]: [count(1), sum(fare#79), avg(distance_km#3)]
+Aggregate Attributes [3]: [count(1)#153L, sum(fare#79)#155, avg(distance_km#3)#157]
+Results [5]: [district#13, day#71, count(1)#153L AS trips#154L, sum(fare#79)#155 AS revenue#156, avg(distance_km#3)#157 AS avg_km#158]
+
+

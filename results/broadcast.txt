@@ -1,0 +1,77 @@
+== Physical Plan ==
+* HashAggregate (12)
++- Exchange (11)
+   +- * HashAggregate (10)
+      +- * Project (9)
+         +- * BroadcastHashJoin Inner BuildRight (8)
+            :- * Project (4)
+            :  +- * Filter (3)
+            :     +- * ColumnarToRow (2)
+            :        +- Scan parquet  (1)
+            +- BroadcastExchange (7)
+               +- * Filter (6)
+                  +- Scan csv  (5)
+
+
+(1) Scan parquet 
+Output [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Batched: true
+Location: InMemoryFileIndex [file:<project>/trips_2026201139/month=01.parquet, ... 2 entries]
+PushedFilters: [IsNotNull(fare), IsNotNull(distance_km), GreaterThan(fare,0.0), GreaterThan(distance_km,0.0), IsNotNull(pickup_zone)]
+ReadSchema: struct<pickup_ts:timestamp_ntz,pickup_zone:bigint,distance_km:double,fare:double>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+
+(3) Filter [codegen id : 2]
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Condition : ((((isnotnull(fare#4) AND isnotnull(distance_km#3)) AND (fare#4 > 0.0)) AND (distance_km#3 > 0.0)) AND isnotnull(pickup_zone#2L))
+
+(4) Project [codegen id : 2]
+Output [4]: [pickup_zone#2L, distance_km#3, cast(fare#4 as decimal(12,2)) AS fare#79, cast(pickup_ts#1 as date) AS day#71]
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+
+(5) Scan csv 
+Output [2]: [zone_id#12L, district#13]
+Batched: false
+Location: InMemoryFileIndex [file:<project>/zones_2026201139.csv]
+PushedFilters: [IsNotNull(zone_id)]
+ReadSchema: struct<zone_id:bigint,district:string>
+
+(6) Filter [codegen id : 1]
+Input [2]: [zone_id#12L, district#13]
+Condition : isnotnull(zone_id#12L)
+
+(7) BroadcastExchange
+Input [2]: [zone_id#12L, district#13]
+Arguments: HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=132]
+
+(8) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [pickup_zone#2L]
+Right keys [1]: [zone_id#12L]
+Join type: Inner
+Join condition: None
+
+(9) Project [codegen id : 2]
+Output [4]: [distance_km#3, fare#79, day#71, district#13]
+Input [6]: [pickup_zone#2L, distance_km#3, fare#79, day#71, zone_id#12L, district#13]
+
+(10) HashAggregate [codegen id : 2]
+Input [4]: [distance_km#3, fare#79, day#71, district#13]
+Keys [2]: [district#13, day#71]
+Functions [3]: [partial_count(1), partial_sum(fare#79), partial_avg(distance_km#3)]
+Aggregate Attributes [5]: [count#164L, sum#165, isEmpty#166, sum#167, count#168L]
+Results [7]: [district#13, day#71, count#169L, sum#170, isEmpty#171, sum#172, count#173L]
+
+(11) Exchange
+Input [7]: [district#13, day#71, count#169L, sum#170, isEmpty#171, sum#172, count#173L]
+Arguments: hashpartitioning(district#13, day#71, 8), ENSURE_REQUIREMENTS, [plan_id=138]
+
+(12) HashAggregate [codegen id : 3]
+Input [7]: [district#13, day#71, count#169L, sum#170, isEmpty#171, sum#172, count#173L]
+Keys [2]: [district#13, day#71]
+Functions [3]: [count(1), sum(fare#79), avg(distance_km#3)]
+Aggregate Attributes [3]: [count(1)#115L, sum(fare#79)#117, avg(distance_km#3)#119]
+Results [5]: [district#13, day#71, count(1)#115L AS trips#116L, sum(fare#79)#117 AS revenue#118, avg(distance_km#3)#119 AS avg_km#120]
+
+

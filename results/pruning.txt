@@ -1,0 +1,21 @@
+== Physical Plan ==
+* Project (3)
++- * ColumnarToRow (2)
+   +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [5]: [district#936, trips#937L, revenue#938, avg_km#939, day#940]
+Batched: true
+Location: InMemoryFileIndex [file:<project>/lake_2026201139]
+PartitionFilters: [isnotnull(day#940), (day#940 = 2026-01-01)]
+ReadSchema: struct<district:string,trips:bigint,revenue:decimal(22,2),avg_km:double>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [5]: [district#936, trips#937L, revenue#938, avg_km#939, day#940]
+
+(3) Project [codegen id : 1]
+Output [5]: [district#936, day#940, trips#937L, revenue#938, avg_km#939]
+Input [5]: [district#936, trips#937L, revenue#938, avg_km#939, day#940]
+
+

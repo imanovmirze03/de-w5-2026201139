@@ -1,0 +1,105 @@
+$ whoami
+mirza
+$ date
+Tue Dec 22 17:36:53 +04 2026
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+trips_2026201139/ və zones_2026201139.csv yaradıldı (139 zona)
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/22 17:36:57 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+w5_2026201139 http://localhost:4040
+[Stage 0:>                                                          (0 + 0) / 1][Stage 0:>                                                          (0 + 1) / 1]                                                                                [Stage 1:==============>                                            (2 + 6) / 8]                                                                                struct<trip_id:bigint,pickup_ts:timestamp_ntz,pickup_zone:bigint,distance_km:double,fare:double,payment:string> 8 Row(total=5098476, fare=10083, distance=7, both=0, changed=1273748) {'card': 1276168, 'CARD ': 1273748, 'app': 1275063, 'cash': 1273497}
+[Stage 6:==============>                                            (2 + 6) / 8][Stage 6:======================>                                    (3 + 5) / 8][Stage 6:=============================>                             (4 + 4) / 8][Stage 6:====================================>                      (5 + 3) / 8]                                                                                broadcast 1008 2.5507
+[Stage 9:==============>                                            (2 + 6) / 8][Stage 9:======================>                                    (3 + 5) / 8][Stage 9:=============================>                             (4 + 4) / 8][Stage 10:>                                                         (0 + 8) / 8][Stage 10:====================================>                     (5 + 3) / 8][Stage 10:==================================================>       (7 + 1) / 8]                                                                                merge 1008 6.2921
+[Stage 13:=====================>                                    (3 + 5) / 8]                                                                                Spark SQL 1008 0.8279
+[Stage 15:==============>                                           (2 + 6) / 8][Stage 15:=============================>                            (4 + 4) / 8]                                                                                plain 139 1.324
+[Stage 17:==============>                                           (2 + 6) / 8][Stage 17:=============================>                            (4 + 4) / 8]                                                                                salted 139 1.6959
+Zona Row(pickup_zone=129, trips=3270729, revenue=Decimal('21261782.06')) 64.27831929417304
+http://localhost:4040/stages/stage/?id=15&attempt=0
+http://localhost:4040/stages/stage/?id=16&attempt=0
+http://localhost:4040/stages/stage/?id=17&attempt=0
+http://localhost:4040/stages/stage/?id=18&attempt=0
+http://localhost:4040/stages/stage/?id=19&attempt=0
+http://localhost:4040/stages/stage/?id=20&attempt=0
+http://localhost:4040/stages/stage/?id=21&attempt=0
+[Stage 22:==============>                                           (2 + 6) / 8][Stage 22:====================================>                     (5 + 3) / 8]                                                                                200 cache=False zone 139 2.372
+[Stage 24:==============>                                           (2 + 6) / 8][Stage 24:=============================>                            (4 + 4) / 8]                                                                                200 cache=False payment 3 1.3159
+[Stage 26:==============>                                           (2 + 6) / 8][Stage 26:=====================>                                    (3 + 5) / 8][Stage 26:=============================>                            (4 + 4) / 8]                                                                                200 cache=True zone 139 3.1207
+200 cache=True payment 3 0.772
+[Stage 30:==============>                                           (2 + 6) / 8][Stage 30:=============================>                            (4 + 4) / 8]                                                                                8 cache=False zone 139 1.506
+8 cache=False payment 3 0.5093
+[Stage 34:==============>                                           (2 + 6) / 8][Stage 34:=============================>                            (4 + 4) / 8][Stage 34:==================================================>       (7 + 1) / 8]                                                                                8 cache=True zone 139 2.9606
+8 cache=True payment 3 0.3234
+[Stage 39:==============>                                           (2 + 6) / 8][Stage 39:=============================>                            (4 + 4) / 8][Stage 41:====================================>                     (5 + 3) / 8]                                                                                
+## Spark icrası · w5_2026201139
+
+arm64 · 8 fiziki nüvə · 8 məntiqi nüvə · 8.0 GiB RAM · local[*] · Spark 3.5.5
+
+Girişdə 5098476 sətir, 8 partition. Sxem `struct<trip_id:bigint,pickup_ts:timestamp_ntz,pickup_zone:bigint,distance_km:double,fare:double,payment:string>`.
+
+Spark-da qeyri-müsbət haqq 10083, qeyri-müsbət məsafə 7, kəsişmə 0,
+dəyişən ödəniş 1273748, qalan sətir 5088386. Zona 129 üzrə 3270729 gediş (64.2783%).
+DataFrame, SQL, DuckDB, nəzarət hesabı və yenidən oxunan Parquet üzrə 1008 qrup uyğun gəldi.
+Gəlir və say dəqiq, orta məsafə 1e-8 km mütləq xəta həddində yoxlanıldı.
+
+| Sorğu | Saniyə |
+|---|---:|
+| Broadcast DataFrame | 2.5507 |
+| Sort-merge | 6.2921 |
+| Spark SQL | 0.8279 |
+| DuckDB | 0.1036 |
+| Zona üzrə adi | 1.3240 |
+| Zona üzrə salting, 16 qrup | 1.6959 |
+
+Plan sətirləri `+- * BroadcastHashJoin Inner BuildRight (8)` və `+- * SortMergeJoin Inner (11)`. Tam planlar results qovluğundadır.
+Broadcast variantı 3.7414 s tez bitdi.
+Kiçik zona cədvəlini yaymaq böyük tərəfi join üçün yenidən bölmək ehtiyacını aradan qaldırır.
+Salting 0.3719 s gec bitdi.
+Hər iki yanaşma bütün zonalarda eyni say və gəliri verdi.
+
+### Task müddətləri (ms)
+
+| Job | Stage | Göstərici | Min | P25 | Median | P75 | Maks |
+|---|---:|---|---:|---:|---:|---:|---:|
+| plain | 15 | duration | 36.0 | 879.0 | 1149.0 | 1168.0 | 1211.0 |
+| plain | 16 | duration | 30.0 | 31.0 | 31.0 | 32.0 | 32.0 |
+| salted | 17 | duration | 29.0 | 942.0 | 1204.0 | 1338.0 | 1356.0 |
+| salted | 18 | duration | 93.0 | 116.0 | 122.0 | 134.0 | 137.0 |
+| salted | 19 | duration | 52.0 | 53.0 | 53.0 | 53.0 | 53.0 |
+| salted | 20 | duration | 24.0 | 24.0 | 24.0 | 24.0 | 24.0 |
+| salted | 21 | duration | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 |
+
+### Eyni DataFrame-dən iki aqreqasiya
+
+| Shuffle | Cache | Zona, s | Ödəniş, s | Cəm, s |
+|---:|---|---:|---:|---:|
+| 200 | yox | 2.3720 | 1.3159 | 3.6880 |
+| 200 | var | 3.1207 | 0.7720 | 3.8927 |
+| 8 | yox | 1.5060 | 0.5093 | 2.0153 |
+| 8 | var | 2.9606 | 0.3234 | 3.2840 |
+
+Ən aşağı cəm 2.0153 s oldu (8 partition, cache yoxdur).
+İlk əməliyyata cache-in doldurulması daxildir. İkincisi saxlanmış sütunları təkrar istifadə edir.
+200 hissə kiçik qruplarda daha çox task planlaşdırma xərci yarada bilər.
+AQE söndürülüb ki, Spark təyin edilmiş hissələri avtomatik birləşdirməsin.
+
+### Data lake və mühərrik seçimi
+
+84 gün qovluğu və 84 Parquet faylı yarandı. Xidmət faylları sayılmadı.
+2026-01-01 sorğusunun planındakı `PartitionFilters: [isnotnull(day#940), (day#940 = 2026-01-01)]` filtrin qovluq seçiminə tətbiqini göstərir.
+
+DuckDB eyni nəticəni 0.1036 s, Spark broadcast isə 2.5507 s ərzində qaytardı.
+Bu Mac-da tək sorğu üçün DuckDB kifayət etdi. Spark burada paylanmış emalın
+mexanizmlərini öyrənməyə imkan verdi. Müddətlər bir icradandır, sessiyanın açılması
+daxil deyil. Disk keşinin və JVM isinməsinin təsiri ayrıca ayrılmayıb.
+
+Formatted explain ilə join operatorunu və PartitionFilters sətrini ayrı görmək olur.
+setJobDescription ilə adi və salt əlavə edilmiş işləri UI-da adlarına görə ayırmaq olur.
+
+$ whoami
+mirza
+$ date
+Tue Dec 22 17:37:42 +04 2026
+w5_2026201139 | REPORT.md hazırdır. Terminal pəncərəsinin şəklini screenshots/terminal.png kimi saxla.
