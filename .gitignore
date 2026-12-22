@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+trips_*/
+zones_*.csv
+lake_*/
+spark-warehouse/
+artifacts/
+.DS_Store
+*.log
+.tools/
+history.bundle
